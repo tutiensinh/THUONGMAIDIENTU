@@ -4,9 +4,6 @@ import database.DBConnect;
 import model.Cart;
 import model.CartItem;
 import model.User;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Random;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -21,6 +18,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Random;
 
 @WebServlet(name = "CheckoutServlet", urlPatterns = {"/CheckoutServlet"})
 public class CheckoutServlet extends HttpServlet {
@@ -54,7 +54,9 @@ public class CheckoutServlet extends HttpServlet {
             session.setAttribute("ship_note", request.getParameter("note"));
 
             long amount = (long) cart.getTotalCartPrice();
-           // 1. Lấy ngày hiện tại (Ví dụ: 251204 cho ngày 04/12/2025)
+            // --- BẮT ĐẦU SỬA ĐỔI TẠI ĐÂY (PHƯƠNG ÁN 2) ---
+            
+            // 1. Lấy ngày hiện tại (Ví dụ: 251204 cho ngày 04/12/2025)
             SimpleDateFormat sdf = new SimpleDateFormat("yyMMdd");
             String dateStr = sdf.format(new Date());
 
@@ -67,7 +69,7 @@ public class CheckoutServlet extends HttpServlet {
             // --- KẾT THÚC SỬA ĐỔI ---
 
             try {
-                String encodedName = URLEncoder.encode(ACCOUNT_NAME, StandardCharsets.UTF_8.toString()).replace("+", "%20");              
+                String encodedName = URLEncoder.encode(ACCOUNT_NAME, StandardCharsets.UTF_8.toString()).replace("+", "%20");               
                 String encodedDesc = URLEncoder.encode(description, StandardCharsets.UTF_8.toString()).replace("+", "%20");
                 String qrUrl = String.format("https://img.vietqr.io/image/%s-%s-compact2.png?amount=%d&addInfo=%s&accountName=%s",
                         BANK_ID, ACCOUNT_NO, amount, encodedDesc, encodedName);

@@ -72,7 +72,7 @@ public class OrderHistoryServlet extends HttpServlet {
         int userId = (int) userIdObj;
         OrderDAO dao = new OrderDAO();
 
-        // 1. Chỉ lấy đơn hàng có trạng thái "Hoàn thành"
+        // ⚠️ THAY ĐỔI TẠI ĐÂY: Chỉ lấy đơn hàng có trạng thái "Hoàn thành"
         String targetStatus = "Hoàn thành";
         List<Order> orders = dao.getOrdersByUserId(userId, targetStatus);
 

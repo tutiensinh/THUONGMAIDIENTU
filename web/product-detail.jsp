@@ -58,9 +58,11 @@
                             <span class="badge bg-primary category-badge mb-2">${p.loai}</span>
                             <h2>${p.tensp}</h2>
                             <hr>
+
                             <div class="mb-3">
                                 <span class="detail-price"><fmt:formatNumber value="${p.dongia}" type="currency"/></span>
                             </div>
+
                             <p class="lead">${p.mota}</p>
                             <hr>
 
@@ -94,6 +96,7 @@
                                         <button type="button" class="btn btn-outline-primary flex-grow-1 py-2" onclick="addToCartAJAX(${p.id})">
                                             <i class="bi bi-cart-plus"></i> Thêm vào giỏ
                                         </button>
+
                                         <button type="button" class="btn btn-primary flex-grow-1 py-2" onclick="buyNow(${p.id})">
                                             <i class="bi bi-lightning-fill"></i> Mua ngay
                                         </button>
@@ -117,7 +120,9 @@
             function updateDetailQuantity(change) {
                 const input = document.getElementById('detail-quantity');
                 let newValue = parseInt(input.value) + change;
-                const maxStock = parseInt(input.getAttribute('max')); // Lấy max hiện tại
+
+                // Lấy giá trị max hiện tại (sẽ thay đổi sau khi thêm vào giỏ)
+                const maxStock = parseInt(input.getAttribute('max'));
 
                 if (newValue < 1)
                     newValue = 1;

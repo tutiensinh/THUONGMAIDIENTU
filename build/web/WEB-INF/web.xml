@@ -95,10 +95,14 @@
     <servlet>
         <servlet-name>AdminOrderDetailServlet</servlet-name>
         <servlet-class>controller.AdminOrderDetailServlet</servlet-class>
+    </servlet> 
+    <servlet>
+        <servlet-name>AdminOrderDetail</servlet-name>
+        <servlet-class>controller.AdminOrderDetail</servlet-class>
     </servlet>
     <servlet>
-        <servlet-name>AdminReportServlet</servlet-name>
-        <servlet-class>controller.AdminReportServlet</servlet-class>
+        <servlet-name>AdminReport</servlet-name>
+        <servlet-class>controller.AdminReport</servlet-class>
     </servlet>
     <servlet-mapping>
         <servlet-name>LoginServlet</servlet-name>
@@ -194,10 +198,14 @@
     </servlet-mapping>
     <servlet-mapping>
         <servlet-name>AdminOrderDetailServlet</servlet-name>
+        <url-pattern>/AdminOrderDetailServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AdminOrderDetail</servlet-name>
         <url-pattern>/admin/order-detail</url-pattern>
     </servlet-mapping>
     <servlet-mapping>
-        <servlet-name>AdminReportServlet</servlet-name>
+        <servlet-name>AdminReport</servlet-name>
         <url-pattern>/admin/report</url-pattern>
     </servlet-mapping>
     <session-config>

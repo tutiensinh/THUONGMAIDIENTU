@@ -72,36 +72,38 @@ public class OrderDAO {
     }
 
     // Hàm tìm kiếm theo ID đơn hàng
-    public List<Order> findOrderById(int orderId) {
-        List<Order> list = new ArrayList<>();
-        // Câu lệnh SQL lấy thông tin đơn hàng
-        String sql = "SELECT d.*, t.hoten FROM donhang d JOIN taikhoan t ON d.id_taikhoan = t.id WHERE d.id = ?";
-
-        try ( Connection conn = new DBConnect().getConnection();  PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setInt(1, orderId);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                Order order = new Order();
-                order.setId(rs.getInt("id"));
-                order.setNgaydat(rs.getTimestamp("ngaydat"));
-                order.setTongtien(rs.getDouble("tongtien")); // Java dùng double hoặc BigDecimal
-                order.setTrangthai(rs.getString("trangthai"));
-                order.setEmail(rs.getString("email"));
-                order.setHoten(rs.getString("hoten"));
-                order.setDiachi(rs.getString("diachi")); // Lấy cột 'diachi' từ bảng donhang
-                // Lấy thêm chi tiết sản phẩm cho đơn hàng này (quan trọng để hiển thị)
-                order.setItems(getOrderDetails(order.getId()));
-
-                list.add(order);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+public List<Order> findOrderById(int orderId) {
+    List<Order> list = new ArrayList<>();
+    // Câu lệnh SQL lấy thông tin đơn hàng
+    String sql = "SELECT d.*, t.hoten FROM donhang d JOIN taikhoan t ON d.id_taikhoan = t.id WHERE d.id = ?";
+    
+    try (Connection conn = new DBConnect().getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        
+        ps.setInt(1, orderId);
+        ResultSet rs = ps.executeQuery();
+        
+        if (rs.next()) {
+            Order order = new Order();
+            order.setId(rs.getInt("id"));
+            order.setNgaydat(rs.getTimestamp("ngaydat"));
+            order.setTongtien(rs.getDouble("tongtien")); // Java dùng double hoặc BigDecimal
+            order.setTrangthai(rs.getString("trangthai"));
+            order.setDiachi(rs.getString("diachi"));
+            order.setEmail(rs.getString("email"));
+            order.setHoten(rs.getString("hoten"));
+            
+            // Lấy thêm chi tiết sản phẩm cho đơn hàng này (quan trọng để hiển thị)
+            order.setItems(getOrderDetails(order.getId())); 
+            
+            list.add(order);
         }
-        return list;
+    } catch (Exception e) {
+        e.printStackTrace();
     }
-
+    return list;
+}
+    
     /**
      * Lấy tất cả các sản phẩm chi tiết của một đơn hàng.
      */
@@ -152,7 +154,7 @@ public class OrderDAO {
             conn = DBConnect.getConnection();
             ps = conn.prepareStatement(query);
             ps.setInt(1, userId);
-            ps.setString(2, status);
+            ps.setString(2, status); // Set tham số trạng thái
             rs = ps.executeQuery();
 
             while (rs.next()) {
@@ -259,7 +261,7 @@ public class OrderDAO {
         }
         return orders;
     }
-
+    
     public List<RevenueItem> getRevenueStats() {
         List<RevenueItem> list = new ArrayList<>();
         // Query: Nhóm theo ngày, đếm số đơn, tổng tiền

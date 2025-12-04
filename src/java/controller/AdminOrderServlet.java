@@ -75,7 +75,7 @@ public class AdminOrderServlet extends HttpServlet {
             // Nếu không, lấy tất cả như bình thường
             allOrders = dao.getAllOrders();
         }
-        
+
         request.setAttribute("allOrders", allOrders);
         request.getRequestDispatcher("/admin/manage-orders.jsp").forward(request, response);
     }

@@ -8,21 +8,17 @@ import com.google.gson.Gson; // Cần thư viện GSON (như bạn đã dùng �
 import database.OrderDAO;
 import model.Order;
 import model.OrderItem;
-import java.util.List;
 import java.io.IOException;
 import java.io.PrintWriter;
-import jakarta.servlet.annotation.WebServlet;
+import java.util.List;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- *
- * @author NGOCTU
- */
 @WebServlet(name = "AdminOrderDetailServlet", urlPatterns = {"/admin/order-detail"})
-public class AdminOrderDetailServlet extends HttpServlet {
+public class AdminOrderDetail extends HttpServlet {
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -41,10 +37,10 @@ public class AdminOrderDetailServlet extends HttpServlet {
             out.println("<!DOCTYPE html>");
             out.println("<html>");
             out.println("<head>");
-            out.println("<title>Servlet AdminOrderDetailServlet</title>");
+            out.println("<title>Servlet AdminOrderDetail</title>");            
             out.println("</head>");
             out.println("<body>");
-            out.println("<h1>Servlet AdminOrderDetailServlet at " + request.getContextPath() + "</h1>");
+            out.println("<h1>Servlet AdminOrderDetail at " + request.getContextPath() + "</h1>");
             out.println("</body>");
             out.println("</html>");
         }
@@ -62,23 +58,23 @@ public class AdminOrderDetailServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setContentType("application/json;charset=UTF-8");
-
-        try ( PrintWriter out = response.getWriter()) {
+       response.setContentType("application/json;charset=UTF-8");
+        
+        try (PrintWriter out = response.getWriter()) {
             int orderId = Integer.parseInt(request.getParameter("id"));
-
+            
             OrderDAO dao = new OrderDAO();
             // Sử dụng hàm findOrderById bạn đã có (trả về List<Order>)
             // Nhưng ở đây ta biết chắc chắn chỉ có 1 đơn hàng theo ID
             List<Order> orders = dao.findOrderById(orderId);
-
+            
             if (!orders.isEmpty()) {
                 Order order = orders.get(0);
-
+                
                 // Lấy thêm danh sách sản phẩm chi tiết
                 List<OrderItem> items = dao.getOrderDetails(orderId);
                 order.setItems(items);
-
+                
                 // Chuyển đối tượng Order thành chuỗi JSON
                 Gson gson = new Gson();
                 String json = gson.toJson(order);

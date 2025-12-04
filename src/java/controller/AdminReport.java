@@ -6,14 +6,14 @@ package controller;
 
 import database.OrderDAO;
 import model.RevenueItem;
-import java.util.List;
-import jakarta.servlet.annotation.WebServlet;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.util.List;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.PrintWriter;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
@@ -21,8 +21,8 @@ import java.text.SimpleDateFormat;
  *
  * @author NGOCTU
  */
-@WebServlet(name = "AdminReportServlet", urlPatterns = {"/admin/report"})
-public class AdminReportServlet extends HttpServlet {
+@WebServlet(name = "AdminReport", urlPatterns = {"/admin/report"})
+public class AdminReport extends HttpServlet {
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -41,10 +41,10 @@ public class AdminReportServlet extends HttpServlet {
             out.println("<!DOCTYPE html>");
             out.println("<html>");
             out.println("<head>");
-            out.println("<title>Servlet AdminReportServlet</title>");            
+            out.println("<title>Servlet AdminReport</title>");
             out.println("</head>");
             out.println("<body>");
-            out.println("<h1>Servlet AdminReportServlet at " + request.getContextPath() + "</h1>");
+            out.println("<h1>Servlet AdminReport at " + request.getContextPath() + "</h1>");
             out.println("</body>");
             out.println("</html>");
         }
@@ -84,7 +84,7 @@ public class AdminReportServlet extends HttpServlet {
         request.setAttribute("listStats", listStats);
         request.setAttribute("totalRevenue", totalRevenue);
         request.setAttribute("totalOrders", totalOrders);
-        
+
         request.getRequestDispatcher("report.jsp").forward(request, response);
     }
 
@@ -93,7 +93,7 @@ public class AdminReportServlet extends HttpServlet {
         response.setContentType("application/vnd.ms-excel");
         response.setHeader("Content-Disposition", "attachment; filename=BaoCaoDoanhThu.xls");
         response.setCharacterEncoding("UTF-8");
-        
+
         PrintWriter out = response.getWriter();
         DecimalFormat df = new DecimalFormat("#,###");
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
@@ -113,7 +113,6 @@ public class AdminReportServlet extends HttpServlet {
             out.println("</tr>");
         }
         out.println("</table></body></html>");
-    
     }
 
     /**

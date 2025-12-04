@@ -3,8 +3,24 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/WebBanDoGiaDung/src/java/model/OrderItem.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/OrderHistoryServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/OrderLookupServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/web/product-detail.jsp</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/model/RevenueItem.java</file>
+            <file>file:/C:/WebBanDoGiaDung/web/admin/manage-orders.jsp</file>
+            <file>file:/C:/WebBanDoGiaDung/web/order-lookup.jsp</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/AdminOrderServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/model/Order.java</file>
+            <file>file:/C:/WebBanDoGiaDung/web/header.jsp</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/AdminReport.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/AddToCartServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/web/WEB-INF/web.xml</file>
             <file>file:/C:/WebBanDoGiaDung/src/java/controller/HomeServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/ProductDetailServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/CheckoutServlet.java</file>
+            <file>file:/C:/WebBanDoGiaDung/src/java/controller/AdminOrderDetail.java</file>
+            <file>file:/C:/WebBanDoGiaDung/web/admin/report.jsp</file>
+            <file>file:/C:/WebBanDoGiaDung/web/admin/dashboard.jsp</file>
         </group>
     </open-files>
 </project-private>

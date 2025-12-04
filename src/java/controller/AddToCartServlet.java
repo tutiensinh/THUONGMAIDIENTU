@@ -8,7 +8,6 @@ import database.ProductDAO;
 import model.Cart;
 import model.CartItem;
 import model.Product;
-
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -152,7 +151,6 @@ public class AddToCartServlet extends HttpServlet {
                 // Nếu là "Thêm vào giỏ" -> Trả về thành công để AJAX xử lý (không redirect)
                 // Chúng ta chỉ cần gửi mã 200 OK là đủ để JS biết là thành công
                 response.setStatus(HttpServletResponse.SC_OK);
-                
                 // --- THÊM DÒNG NÀY: Trả về tổng số lượng mới để cập nhật icon ---
                 response.setContentType("text/plain");
                 response.getWriter().print(cart.getTotalItemCount());

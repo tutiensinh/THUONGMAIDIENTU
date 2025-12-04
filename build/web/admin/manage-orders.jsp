@@ -61,96 +61,93 @@
             <%-- KẾT THÚC BỘ LỌC --%>
 
             <div class="card shadow-sm border-0">
-                <%-- ... (Phần bảng giữ nguyên đến phần tbody) ... --%>
-
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle">
-                                <thead class="table-light">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã ĐH</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái hiện tại</th>
+                                    <th>Chi tiết</th>
+                                    <th>Cập nhật trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:forEach var="order" items="${allOrders}">
                                     <tr>
-                                        <th>Mã ĐH</th>
-                                        <th>Khách hàng</th>
-                                        <th>Ngày đặt</th>
-                                        <th>Tổng tiền</th>
-                                        <th>Trạng thái</th>
-                                        <th>Chi tiết</th>
-                                        <th>Cập nhật trạng thái</th>
+                                        <td><strong>#${order.id}</strong></td>
+                                        <td>${order.hoten} <br> <small class="text-muted">${order.email}</small></td>
+                                        <td><fmt:formatDate value="${order.ngaydat}" pattern="dd/MM/yyyy HH:mm"/></td>
+                                        <td class="text-danger fw-bold"><fmt:formatNumber value="${order.tongtien}" type="currency"/></td>
+
+                                        <%-- CỘT 5: HIỂN THỊ TRẠNG THÁI (BADGE MÀU) --%>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${order.trangthai == 'Chờ xử lý'}">
+                                                    <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                                </c:when>
+                                                <c:when test="${order.trangthai == 'Đang giao'}">
+                                                    <span class="badge bg-info text-dark">Đang giao</span>
+                                                </c:when>
+                                                <c:when test="${order.trangthai == 'Hoàn thành'}">
+                                                    <span class="badge bg-success">Hoàn thành</span>
+                                                </c:when>
+                                                <c:when test="${order.trangthai == 'Hủy'}">
+                                                    <span class="badge bg-danger">Hủy</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge bg-secondary">${order.trangthai}</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+
+                                        <td>
+                                            <%-- Nút Xem chi tiết (Mắt xanh) --%>
+                                            <button class="btn btn-info btn-sm text-white me-1" onclick="viewOrderDetail(${order.id})" title="Xem chi tiết">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </button>
+
+                                            <%-- Nút In hóa đơn (Máy in xám) --%>
+                                            <button class="btn btn-secondary btn-sm" onclick="printOrderInvoice(${order.id})" title="In hóa đơn">
+                                                <i class="bi bi-printer-fill"></i>
+                                            </button>
+                                        </td>
+
+                                        <%-- CỘT 6: HÀNH ĐỘNG (FORM CẬP NHẬT HOẶC KHÓA) --%>
+                                        <td>
+                                            <c:choose>
+                                                <%-- Nếu trạng thái là Hoàn thành hoặc Hủy -> KHÓA (Chỉ hiện text) --%>
+                                                <c:when test="${order.trangthai == 'Hoàn thành' || order.trangthai == 'Hủy'}">
+                                                    <span class="text-muted fst-italic">
+                                                        <i class="bi bi-lock-fill"></i> Đã chốt
+                                                    </span>
+                                                </c:when>
+
+                                                <%-- Ngược lại -> HIỆN FORM CẬP NHẬT --%>
+                                                <c:otherwise>
+                                                    <form action="${pageContext.request.contextPath}/admin/manage-orders" method="POST" class="d-flex">
+                                                        <input type="hidden" name="orderId" value="${order.id}">
+                                                        <select name="newStatus" class="form-select form-select-sm me-2" style="width: 140px;">
+                                                            <option value="Chờ xử lý" ${order.trangthai == 'Chờ xử lý' ? 'selected' : ''}>Chờ xử lý</option>
+                                                            <option value="Đang giao" ${order.trangthai == 'Đang giao' ? 'selected' : ''}>Đang giao</option>
+                                                            <option value="Hoàn thành">Hoàn thành</option>
+                                                            <option value="Hủy">Hủy</option>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                                    </form>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <c:forEach var="order" items="${allOrders}">
-                                        <tr>
-                                            <td><strong>#${order.id}</strong></td>
-                                            <td>${order.hoten} <br> <small class="text-muted">${order.email}</small></td>
-                                            <td><fmt:formatDate value="${order.ngaydat}" pattern="dd/MM/yyyy HH:mm"/></td>
-                                            <td class="text-danger fw-bold"><fmt:formatNumber value="${order.tongtien}" type="currency"/></td>
-
-                                            <%-- CỘT 5: HIỂN THỊ TRẠNG THÁI (BADGE MÀU) --%>
-                                            <td>
-                                                <c:choose>
-                                                    <c:when test="${order.trangthai == 'Chờ xử lý'}">
-                                                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
-                                                    </c:when>
-                                                    <c:when test="${order.trangthai == 'Đang giao'}">
-                                                        <span class="badge bg-info text-dark">Đang giao</span>
-                                                    </c:when>
-                                                    <c:when test="${order.trangthai == 'Hoàn thành'}">
-                                                        <span class="badge bg-success">Hoàn thành</span>
-                                                    </c:when>
-                                                    <c:when test="${order.trangthai == 'Hủy'}">
-                                                        <span class="badge bg-danger">Hủy</span>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <span class="badge bg-secondary">${order.trangthai}</span>
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </td>
-
-                                            <td>
-                                                <%-- Nút Xem chi tiết (Mắt xanh) --%>
-                                                <button class="btn btn-info btn-sm text-white me-1" onclick="viewOrderDetail(${order.id})" title="Xem chi tiết">
-                                                    <i class="bi bi-eye-fill"></i>
-                                                </button>
-
-                                                <%-- Nút In hóa đơn (Máy in xám) --%>
-                                                <button class="btn btn-secondary btn-sm" onclick="printOrderInvoice(${order.id})" title="In hóa đơn">
-                                                    <i class="bi bi-printer-fill"></i>
-                                                </button>
-                                            </td>
-
-                                            <%-- CỘT 6: HÀNH ĐỘNG (FORM CẬP NHẬT HOẶC KHÓA) --%>
-                                            <td>
-                                                <c:choose>
-                                                    <%-- Nếu trạng thái là Hoàn thành hoặc Hủy -> KHÓA (Chỉ hiện text) --%>
-                                                    <c:when test="${order.trangthai == 'Hoàn thành' || order.trangthai == 'Hủy'}">
-                                                        <span class="text-muted fst-italic">
-                                                            <i class="bi bi-lock-fill"></i> Hoàn thành
-                                                        </span>
-                                                    </c:when>
-
-                                                    <%-- Ngược lại -> HIỆN FORM CẬP NHẬT --%>
-                                                    <c:otherwise>
-                                                        <form action="${pageContext.request.contextPath}/admin/manage-orders" method="POST" class="d-flex">
-                                                            <input type="hidden" name="orderId" value="${order.id}">
-                                                            <select name="newStatus" class="form-select form-select-sm me-2" style="width: 140px;">
-                                                                <option value="Chờ xử lý" ${order.trangthai == 'Chờ xử lý' ? 'selected' : ''}>Chờ xử lý</option>
-                                                                <option value="Đang giao" ${order.trangthai == 'Đang giao' ? 'selected' : ''}>Đang giao</option>
-                                                                <option value="Hoàn thành">Hoàn thành</option>
-                                                                <option value="Hủy">Hủy</option>
-                                                            </select>
-                                                            <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
-                                                        </form>
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </td>
-                                        </tr>
-                                    </c:forEach>
-                                </tbody>
-                            </table>
-                        </div>
+                                </c:forEach>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
+            </div>
         </main>
 
         <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-hidden="true">
