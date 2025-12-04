@@ -79,6 +79,17 @@
                     </div>
                 </div>
 
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-pie-chart-fill fs-1 text-danger"></i>
+                            <h4 class="card-title mt-3">Báo Cáo</h4>
+                            <p class="text-muted">Thống kê doanh thu và xuất dữ liệu.</p>
+                            <a href="${pageContext.request.contextPath}/admin/report" class="btn btn-danger text-white">Xem báo cáo</a>
+                        </div>
+                    </div>
+                </div>        
+
             </div>
         </main>
 

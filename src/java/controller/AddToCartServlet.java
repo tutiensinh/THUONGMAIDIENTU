@@ -111,6 +111,33 @@ public class AddToCartServlet extends HttpServlet {
             Product product = dao.getProductById(productId);
 
             if (product != null) {
+                // --- ĐOẠN CODE KIỂM TRA TỒN KHO MỚI ---
+                
+                // 1. Tính số lượng hiện có trong giỏ
+                int currentInCart = 0;
+                for (CartItem item : cart.getItems()) {
+                    if (item.getProduct().getId() == productId) {
+                        currentInCart = item.getQuantity();
+                        break;
+                    }
+                }
+
+                // 2. Kiểm tra: (Trong giỏ + Muốn thêm) có lớn hơn (Tồn kho thực tế) không?
+                if (currentInCart + quantity > product.getTonkho()) {
+                    // Nếu vượt quá, trả về lỗi
+                    if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                        // Trả về lỗi 400 Bad Request kèm thông báo cho AJAX
+                        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                        response.setCharacterEncoding("UTF-8");
+                        response.getWriter().write("Số lượng yêu cầu vượt quá tồn kho hiện có!");
+                    } else {
+                        // Nếu không phải AJAX (trường hợp mua ngay), chuyển về trang chi tiết báo lỗi
+                        // (Bạn có thể xử lý hiển thị lỗi ở trang detail nếu muốn)
+                         response.sendRedirect("product-detail?id=" + productId);
+                    }
+                    return; // Dừng xử lý, không thêm vào giỏ
+                }
+                // ---------------------------------------
                 CartItem item = new CartItem(product, quantity);
                 cart.addItem(item);
             }
@@ -125,6 +152,10 @@ public class AddToCartServlet extends HttpServlet {
                 // Nếu là "Thêm vào giỏ" -> Trả về thành công để AJAX xử lý (không redirect)
                 // Chúng ta chỉ cần gửi mã 200 OK là đủ để JS biết là thành công
                 response.setStatus(HttpServletResponse.SC_OK);
+                
+                // --- THÊM DÒNG NÀY: Trả về tổng số lượng mới để cập nhật icon ---
+                response.setContentType("text/plain");
+                response.getWriter().print(cart.getTotalItemCount());
             }
 
         } catch (Exception e) {

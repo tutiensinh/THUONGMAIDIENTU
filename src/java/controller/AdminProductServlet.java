@@ -136,33 +136,39 @@ public class AdminProductServlet extends HttpServlet {
 
             // Nếu người dùng CÓ chọn file mới
             if (fileName != null && !fileName.isEmpty()) {
-                // 1. Xác định thư mục lưu ảnh (webapp/images/products)
-                // Lưu ý: getRealPath trỏ đến thư mục build, ảnh có thể mất khi Clean & Build
-                String realPath = request.getServletContext().getRealPath("/") + "images" + File.separator + "products";
 
-                // Tạo thư mục nếu chưa có
-                File dir = new File(realPath);
-                if (!dir.exists()) {
-                    dir.mkdirs();
+                // 1. Cấu hình đường dẫn: Trỏ thẳng vào thư mục trong ổ cứng máy tính
+                // Bạn hãy chắc chắn đường dẫn này ĐÚNG với máy của bạn
+                String uploadPath = "C:\\WebBanDoGiaDung\\web\\images\\products";
+
+                // 2. Tạo thư mục nếu chưa có
+                File uploadDir = new File(uploadPath);
+                if (!uploadDir.exists()) {
+                    uploadDir.mkdirs();
                 }
 
-                // 2. Lưu file
-                // Đặt tên file unique để tránh trùng lặp (dùng thời gian hệ thống)
+                // 3. Lưu file
+                // Đặt tên file unique để tránh trùng lặp
                 String uniqueFileName = System.currentTimeMillis() + "_" + fileName;
-                filePart.write(realPath + File.separator + uniqueFileName);
 
-                // 3. Lưu đường dẫn vào CSDL (đường dẫn tương đối)
+                // Ghi file vào ổ cứng
+                filePart.write(uploadPath + File.separator + uniqueFileName);
+
+                // 4. Lưu đường dẫn tương đối vào CSDL (để web hiển thị)
                 hinhanh = "images/products/" + uniqueFileName;
+
+                // In ra để kiểm tra xem đã lưu đúng chỗ chưa
+                System.out.println(">>> Đã lưu ảnh vào: " + uploadPath + File.separator + uniqueFileName);
+
             } else {
-                // Nếu KHÔNG chọn file mới, giữ nguyên ảnh cũ (lấy từ input hidden)
+                // Nếu KHÔNG chọn file mới, giữ nguyên ảnh cũ
                 hinhanh = request.getParameter("hinhanhCu");
                 if (hinhanh == null) {
-                    hinhanh = ""; // Phòng trường hợp null
+                    hinhanh = "";
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
-            // Nếu lỗi upload, giữ ảnh cũ
             hinhanh = request.getParameter("hinhanhCu");
         }
         // ------------------------

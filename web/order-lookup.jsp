@@ -12,12 +12,12 @@
 
             <main class="container my-5" style="max-width: 600px;">
                 <div class="card p-4 p-md-5 shadow-sm border-0">
-                    <h2 class="fw-bold mb-4 text-center">Tra cứu đơn hàng</h2>
-                    <p class="text-muted text-center">Vui lòng nhập Email bạn đã dùng để đặt hàng:</p>
+                    <h2 class="fw-bold mb-4 text-center">Mã đơn hàng</h2>
+                    <p class="text-muted text-center">Vui lòng nhập Mã đơn hàng cần tra cứu</p>
                     <form action="OrderLookupServlet" method="POST">
                         <div class="mb-3">
-                            <input type="email" class="form-control form-control-lg" name="email" 
-                                   placeholder="Nhập Email của bạn" required>
+                            <input type="number" class="form-control form-control-lg" name="orderId" 
+                                   placeholder="Nhập mã đơn hàng..." required>
                         </div>
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary btn-lg fw-bold">Tra cứu</button>

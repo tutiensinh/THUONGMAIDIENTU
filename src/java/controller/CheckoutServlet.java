@@ -4,6 +4,9 @@ import database.DBConnect;
 import model.Cart;
 import model.CartItem;
 import model.User;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Random;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -51,11 +54,20 @@ public class CheckoutServlet extends HttpServlet {
             session.setAttribute("ship_note", request.getParameter("note"));
 
             long amount = (long) cart.getTotalCartPrice();
-            String orderIdStr = "DH" + System.currentTimeMillis();
+           // 1. Lấy ngày hiện tại (Ví dụ: 251204 cho ngày 04/12/2025)
+            SimpleDateFormat sdf = new SimpleDateFormat("yyMMdd");
+            String dateStr = sdf.format(new Date());
+
+            // 2. Tạo chuỗi ngẫu nhiên 4 ký tự (Ví dụ: X9A2)
+            String randomStr = getRandomString(4);
+
+            // 3. Ghép thành nội dung chuyển khoản: DH251204-X9A2
+            String description = "DH" + dateStr + "-" + randomStr;
+            
+            // --- KẾT THÚC SỬA ĐỔI ---
 
             try {
-                String encodedName = URLEncoder.encode(ACCOUNT_NAME, StandardCharsets.UTF_8.toString()).replace("+", "%20");
-                String description = orderIdStr;
+                String encodedName = URLEncoder.encode(ACCOUNT_NAME, StandardCharsets.UTF_8.toString()).replace("+", "%20");              
                 String encodedDesc = URLEncoder.encode(description, StandardCharsets.UTF_8.toString()).replace("+", "%20");
                 String qrUrl = String.format("https://img.vietqr.io/image/%s-%s-compact2.png?amount=%d&addInfo=%s&accountName=%s",
                         BANK_ID, ACCOUNT_NO, amount, encodedDesc, encodedName);
@@ -83,6 +95,19 @@ public class CheckoutServlet extends HttpServlet {
         }
     }
 
+    // Hàm tiện ích: Tạo chuỗi ký tự ngẫu nhiên (chữ in hoa và số)
+    private String getRandomString(int length) {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        StringBuilder sb = new StringBuilder();
+        Random random = new Random();
+        for (int i = 0; i < length; i++) {
+            // Lấy ngẫu nhiên một ký tự trong chuỗi chars và thêm vào kết quả
+            int index = random.nextInt(chars.length());
+            sb.append(chars.charAt(index));
+        }
+        return sb.toString();
+    }
+    
     private void completeOrder(HttpServletRequest request, HttpServletResponse response, HttpSession session, Cart cart, int userId) throws IOException {
         Connection conn = null;
         PreparedStatement psOrder = null;

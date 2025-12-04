@@ -118,7 +118,7 @@
                         <li class="nav-item"> 
                             <a class="nav-link ms-3 ${activePage == 'Giỏ hàng' ? 'active' : ''}" href="cart.jsp"> 
                                 <i class="bi bi-cart-fill fs-5"></i>
-                                <span class="badge rounded-pill bg-danger" style="position: relative; top: -10px; left: -5px;"> 
+                                <span id="header-cart-badge" class="badge rounded-pill bg-danger" style="position: relative; top: -10px; left: -5px;"> 
                                     <c:choose>
                                         <c:when test="${not empty sessionScope.cart}">
                                             ${sessionScope.cart.totalItemCount} 

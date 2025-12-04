@@ -62,8 +62,20 @@ public class AdminOrderServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         OrderDAO dao = new OrderDAO();
-        List<Order> allOrders = dao.getAllOrders(); // Lấy tất cả đơn hàng
+        List<Order> allOrders;
 
+        // 1. Kiểm tra xem có tham số 'dateFilter' từ form gửi lên không
+        String dateFilter = request.getParameter("dateFilter");
+
+        if (dateFilter != null && !dateFilter.isEmpty()) {
+            // Nếu có ngày, gọi hàm lọc
+            allOrders = dao.getOrdersByDate(dateFilter);
+            request.setAttribute("filterDate", dateFilter); // Gửi lại ngày để hiển thị trên ô input
+        } else {
+            // Nếu không, lấy tất cả như bình thường
+            allOrders = dao.getAllOrders();
+        }
+        
         request.setAttribute("allOrders", allOrders);
         request.getRequestDispatcher("/admin/manage-orders.jsp").forward(request, response);
     }

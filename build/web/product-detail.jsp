@@ -58,38 +58,52 @@
                             <span class="badge bg-primary category-badge mb-2">${p.loai}</span>
                             <h2>${p.tensp}</h2>
                             <hr>
-
                             <div class="mb-3">
                                 <span class="detail-price"><fmt:formatNumber value="${p.dongia}" type="currency"/></span>
                             </div>
-
                             <p class="lead">${p.mota}</p>
                             <hr>
 
-                            <%-- GIAO DIỆN SỐ LƯỢNG & NÚT MUA MỚI --%>
-                            <div class="d-flex align-items-center mb-4">
-                                <label class="form-label me-3 mb-0 fw-bold">Số lượng:</label>
-                                <div class="quantity-group">
-                                    <button class="btn-decrease" type="button" onclick="updateDetailQuantity(-1)">-</button>
-                                    <input type="number" class="quantity-input" id="detail-quantity" value="1" min="1" max="${p.tonkho}">
-                                    <button class="btn-increase" type="button" onclick="updateDetailQuantity(1)">+</button>
+                            <%-- SỬ DỤNG BIẾN availableStock ĐƯỢC TRUYỀN TỪ SERVLET --%>
+                            <c:choose>
+                                <%-- TRƯỜNG HỢP 1: HẾT HÀNG (availableStock <= 0) --%>
+                                <c:when test="${availableStock <= 0}">
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> 
+                                        Sản phẩm này hiện đang tạm hết hàng hoặc bạn đã thêm hết số lượng vào giỏ.
+                                    </div>
+                                    <button class="btn btn-secondary w-100 py-2" disabled>Hết hàng</button>
+                                </c:when>
+
+                                <%-- TRƯỜNG HỢP 2: CÒN HÀNG --%>
+                                <c:otherwise>
+                                    <div class="d-flex align-items-center mb-4">
+                                        <label class="form-label me-3 mb-0 fw-bold">Số lượng:</label>
+                                        <div class="quantity-group">
+                                            <button class="btn-decrease" type="button" onclick="updateDetailQuantity(-1)">-</button>
+                                            <%-- Max input là availableStock --%>
+                                            <input type="number" class="quantity-input" id="detail-quantity" value="1" 
+                                                   min="1" max="${availableStock}">
+                                            <button class="btn-increase" type="button" onclick="updateDetailQuantity(1)">+</button>
+                                        </div>
+                                        <%-- Hiển thị số lượng khả dụng --%>
+                                        <span class="ms-3 text-muted" id="stock-display">(${availableStock} sản phẩm có sẵn)</span>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-primary flex-grow-1 py-2" onclick="addToCartAJAX(${p.id})">
+                                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                        </button>
+                                        <button type="button" class="btn btn-primary flex-grow-1 py-2" onclick="buyNow(${p.id})">
+                                            <i class="bi bi-lightning-fill"></i> Mua ngay
+                                        </button>
+                                    </div>
+                                    <%-- KẾT THÚC GIAO DIỆN MỚI --%>
+
                                 </div>
-                                <span class="ms-3 text-muted">(${p.tonkho} sản phẩm có sẵn)</span>
                             </div>
-
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-outline-primary flex-grow-1 py-2" onclick="addToCartAJAX(${p.id})">
-                                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
-                                </button>
-
-                                <button type="button" class="btn btn-primary flex-grow-1 py-2" onclick="buyNow(${p.id})">
-                                    <i class="bi bi-lightning-fill"></i> Mua ngay
-                                </button>
-                            </div>
-                            <%-- KẾT THÚC GIAO DIỆN MỚI --%>
-
-                        </div>
-                    </div>
+                        </c:otherwise>
+                    </c:choose>
                 </c:otherwise>
             </c:choose>
         </main>
@@ -103,39 +117,69 @@
             function updateDetailQuantity(change) {
                 const input = document.getElementById('detail-quantity');
                 let newValue = parseInt(input.value) + change;
-                // Đảm bảo số lượng không nhỏ hơn 1 và không lớn hơn tồn kho
+                const maxStock = parseInt(input.getAttribute('max')); // Lấy max hiện tại
+
                 if (newValue < 1)
                     newValue = 1;
-                const maxStock = parseInt(input.getAttribute('max'));
                 if (newValue > maxStock)
                     newValue = maxStock;
+
                 input.value = newValue;
             }
 
             // AJAX Thêm vào giỏ
             function addToCartAJAX(productId) {
-                const quantity = document.getElementById('detail-quantity').value;
-                // Gọi Servlet với tham số action=add
+                // 1. Lấy số lượng khách muốn mua
+                const inputQty = document.getElementById('detail-quantity');
+                const quantity = parseInt(inputQty.value);
+
+                // 2. Gọi Servlet
                 fetch('AddToCartServlet?action=add&id=' + productId + '&quantity=' + quantity, {
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest' // Đánh dấu đây là yêu cầu AJAX
+                        'X-Requested-With': 'XMLHttpRequest' // Đánh dấu đây là AJAX
                     }
                 })
-                        .then(response => {
+                        .then(async response => {
+                            // --- TRƯỜNG HỢP 1: THÀNH CÔNG (HTTP 200) ---
                             if (response.ok) {
-                                // Hiện popup thành công
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Thông báo',
-                                    text: 'Đã thêm vào giỏ hàng thành công!',
-                                    confirmButtonText: 'OK',
-                                    confirmButtonColor: '#0d6efd'
-                                }).then((result) => {
-                                    // Tải lại trang để cập nhật số lượng trên Header (nếu cần)
+
+                                // 1. Lấy tổng số lượng mới từ Server gửi về (Bước 2 đã làm)
+                                const newTotalItems = await response.text();
+
+                                // 2. Cập nhật Icon Giỏ hàng trên Header (Bước 1 đã đặt ID)
+                                const headerBadge = document.getElementById('header-cart-badge');
+                                if (headerBadge) {
+                                    headerBadge.innerText = newTotalItems;
+                                }
+                                // A. Tính toán lại tồn kho hiển thị ngay lập tức
+                                const currentMax = parseInt(inputQty.getAttribute('max'));
+                                const newStock = currentMax - quantity;
+                                const stockDisplay = document.getElementById('stock-display'); // Thẻ span hiển thị số lượng
+
+                                // B. Cập nhật giao diện
+                                if (newStock > 0) {
+                                    // Nếu còn hàng: Cập nhật text và giới hạn max của ô nhập
+                                    stockDisplay.innerText = '(' + newStock + ' sản phẩm có sẵn)';
+                                    inputQty.setAttribute('max', newStock);
+                                    inputQty.value = 1; // Reset ô nhập về 1 để khách mua tiếp nếu muốn
+
+                                    // Thông báo thành công nhẹ nhàng (không reload)
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Thành công',
+                                        text: 'Đã thêm vào giỏ hàng!',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
+                                } else {
+                                    // Nếu newStock = 0 (vừa mua món cuối cùng)
+                                    // Lúc này bắt buộc reload để giao diện chuyển sang trạng thái "Hết hàng" (nút xám)
                                     location.reload();
-                                });
+                                    return;
+                                }
+
+                                // --- TRƯỜNG HỢP 2: LỖI CHƯA ĐĂNG NHẬP (HTTP 401) ---
                             } else if (response.status === 401) {
-                                // NẾU LỖI 401: CHƯA ĐĂNG NHẬP
                                 Swal.fire({
                                     icon: 'warning',
                                     title: 'Chưa đăng nhập',
@@ -146,9 +190,21 @@
                                     confirmButtonColor: '#0d6efd'
                                 }).then((result) => {
                                     if (result.isConfirmed) {
-                                        window.location.href = 'LoginServlet'; // Chuyển đến trang đăng nhập
+                                        window.location.href = 'LoginServlet';
                                     }
                                 });
+
+                                // --- TRƯỜNG HỢP 3: LỖI VƯỢT QUÁ TỒN KHO (HTTP 400) ---
+                                // (Đây là phần Servlet AddToCartServlet trả về khi validation thất bại)
+                            } else if (response.status === 400) {
+                                const msg = await response.text(); // Lấy nội dung lỗi từ Server gửi về
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Không thể thêm',
+                                    text: msg // Hiển thị: "Số lượng yêu cầu vượt quá tồn kho!"
+                                });
+
+                                // --- TRƯỜNG HỢP KHÁC ---
                             } else {
                                 Swal.fire({icon: 'error', title: 'Lỗi', text: 'Có lỗi xảy ra, vui lòng thử lại.'});
                             }

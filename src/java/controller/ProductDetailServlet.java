@@ -13,6 +13,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import model.Cart;
+import model.CartItem;
 
 /**
  *
@@ -84,6 +87,29 @@ public class ProductDetailServlet extends HttpServlet {
                 return;
             }
 
+            // --- ĐOẠN CODE MỚI THÊM VÀO ---
+            // Tính toán số lượng thực tế còn lại (Tồn kho DB - Số lượng trong giỏ của khách)
+            HttpSession session = request.getSession();
+            Cart cart = (Cart) session.getAttribute("cart");
+            int quantityInCart = 0;
+
+            if (cart != null) {
+                for (CartItem item : cart.getItems()) {
+                    if (item.getProduct().getId() == product.getId()) {
+                        quantityInCart = item.getQuantity();
+                        break;
+                    }
+                }
+            }
+
+            // Số lượng hiển thị cho khách = Tồn kho thực tế - Đã nằm trong giỏ
+            int availableStock = product.getTonkho() - quantityInCart;
+            if (availableStock < 0) availableStock = 0; // Đề phòng lỗi âm
+
+            // Gửi biến availableStock riêng sang JSP
+            request.setAttribute("availableStock", availableStock);
+            // -------------------------------
+            
             // 3. Gửi thông tin sản phẩm sang file JSP
             request.setAttribute("product", product);
 

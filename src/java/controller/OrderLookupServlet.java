@@ -14,6 +14,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 
 /**
  *
@@ -74,23 +75,33 @@ public class OrderLookupServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-       request.setCharacterEncoding("UTF-8");
-        String email = request.getParameter("email"); // Lấy email từ form
+       // 1. Lấy mã đơn hàng từ form
+    String orderIdStr = request.getParameter("orderId");
+    
+    OrderDAO dao = new OrderDAO();
+    List<Order> orders = new ArrayList<>();
+    
+    try {
+        // 2. Chuyển đổi sang số nguyên và gọi DAO
+        int orderId = Integer.parseInt(orderIdStr);
+        orders = dao.findOrderById(orderId);
+    } catch (NumberFormatException e) {
+        // Xử lý nếu người dùng nhập không phải số
+        request.setAttribute("errorMessage", "Mã đơn hàng phải là số!");
+        request.getRequestDispatcher("order-lookup.jsp").forward(request, response);
+        return;
+    }
 
-        OrderDAO dao = new OrderDAO();
-        // 1. Tìm các đơn hàng (chỉ theo email)
-        List<Order> orders = dao.findOrdersByEmail(email);
-
-        // 2. Với mỗi đơn hàng tìm được, lấy chi tiết sản phẩm
-        for (Order order : orders) {
-            List<OrderItem> items = dao.getOrderDetails(order.getId());
-            order.setItems(items);
-        }
-
-        // 3. Gửi danh sách đơn hàng sang trang kết quả
-        request.setAttribute("orders", orders);
-        request.setAttribute("searchTerm", email); // Vẫn dùng searchTerm để hiển thị
-        request.getRequestDispatcher("order-results.jsp").forward(request, response);
+    // 3. Gửi dữ liệu sang trang kết quả
+    request.setAttribute("orders", orders);
+    request.setAttribute("searchTerm", orderIdStr); // Để hiển thị lại mã đã tìm
+    
+    // Nếu không tìm thấy
+    if(orders.isEmpty()){
+        request.setAttribute("error", "notfound");
+    }
+    
+    request.getRequestDispatcher("order-results.jsp").forward(request, response);
     }
 
     /**

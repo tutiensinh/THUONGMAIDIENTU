@@ -92,6 +92,14 @@
         <servlet-name>AdminContactServlet</servlet-name>
         <servlet-class>controller.AdminContactServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>AdminOrderDetailServlet</servlet-name>
+        <servlet-class>controller.AdminOrderDetailServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>AdminReportServlet</servlet-name>
+        <servlet-class>controller.AdminReportServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>LoginServlet</servlet-name>
         <url-pattern>/LoginServlet</url-pattern>
@@ -183,6 +191,14 @@
     <servlet-mapping>
         <servlet-name>AdminContactServlet</servlet-name>
         <url-pattern>/admin/manage-contacts</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AdminOrderDetailServlet</servlet-name>
+        <url-pattern>/admin/order-detail</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AdminReportServlet</servlet-name>
+        <url-pattern>/admin/report</url-pattern>
     </servlet-mapping>
     <session-config>
         <session-timeout>

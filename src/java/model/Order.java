@@ -19,6 +19,7 @@ public class Order {
     private String trangthai;
     private String hoten; // Tên người đặt (từ join)
     private String email; // Email người đặt (từ join)
+    private String diachi;
     private List<OrderItem> items; // Danh sách sản phẩm trong đơn hàng
 
     // Constructors
@@ -81,4 +82,13 @@ public class Order {
     public void setItems(List<OrderItem> items) {
         this.items = items;
     }
+
+    public String getDiachi() {
+        return diachi;
+    }
+
+    public void setDiachi(String diachi) {
+        this.diachi = diachi;
+    }
+    
 }

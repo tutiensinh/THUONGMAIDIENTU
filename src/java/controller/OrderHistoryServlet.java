@@ -72,8 +72,9 @@ public class OrderHistoryServlet extends HttpServlet {
         int userId = (int) userIdObj;
         OrderDAO dao = new OrderDAO();
 
-        // 1. Lấy tất cả đơn hàng của user này
-        List<Order> orders = dao.getOrdersByUserId(userId);
+        // 1. Chỉ lấy đơn hàng có trạng thái "Hoàn thành"
+        String targetStatus = "Hoàn thành";
+        List<Order> orders = dao.getOrdersByUserId(userId, targetStatus);
 
         // 2. Với mỗi đơn hàng, lấy các sản phẩm chi tiết của nó
         // (Tận dụng hàm getOrderDetails bạn đã tạo cho chức năng Tra cứu)
